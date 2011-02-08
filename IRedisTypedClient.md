@@ -1,4 +1,5 @@
-A 'strongly-typed' API available on [Service Stack's C# Redis Client](https://github.com/mythz/ServiceStack.Redis) to make all Redis Value operations to apply against any c# type
+
+A 'strongly-typed' API available on [Service Stack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis) to make all Redis Value operations to apply against any c# type
 
 # Strongly typed Generic Client API 
 
