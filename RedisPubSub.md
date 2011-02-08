@@ -1,4 +1,4 @@
-This page shows how to use [ServiceStack's C# Redis Client](https://github.com/mythz/ServiceStack.Redis) to take advantage of the Publish/Subscribe messaging paradigm built into 
+This page shows how to use [ServiceStack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis) to take advantage of the Publish/Subscribe messaging paradigm built into 
 [Redis](http://code.google.com/p/redis/) to be able to develop high-performance network notification servers.
 
 # Publish/Subscribe messaging pattern in Redis 
@@ -16,7 +16,7 @@ When you want your consumers to stop receiving messages you need to *unsubscribe
 
 Below are some examples showing how to use the API to accomplish some basic tasks. At the end of each example is the Console output showing the sequence of events helping you visualize the order 
 of each operation. The full runnable source code for these examples are 
-[available here](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/SimplePubSub.cs).
+[available here](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/SimplePubSub.cs).
 
 ## Example 1 - Publish and receive 5 messages 
 
@@ -212,4 +212,4 @@ of each operation. The full runnable source code for these examples are
 ## Find out more 
 
 For more information on the capabilities of the Publish/Subscribe API check out the 
-[PubSub unit tests](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/RedisPubSubTests.cs).
+[PubSub unit tests](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/RedisPubSubTests.cs).
