@@ -1,7 +1,7 @@
 This page runs through a typical example to show how painless typical data migrations can be when using Redis and other NoSQL schema-less data stores.
 
 #### All Redis Blog application pages 
-  * [Designing a NoSQL Database using Redis](https://github.com/mythz/ServiceStack.Redis/wiki/DesigningNoSqlDatabase)
+  * [Designing a NoSQL Database using Redis](https://github.com/ServiceStack/ServiceStack.Redis/wiki/DesigningNoSqlDatabase)
   * Painless data migrations using Redis and other schema-less NoSQL datastores
 
 # Painless data migrations with schema-less NoSQL datastores and Redis 
@@ -18,7 +18,7 @@ To illustrate what can be achieved in practice, I will run through two different
   * The do-nothing approach - where adding, removing fields and non-destructive change of field types are automatically handled.
   * Using a custom translation - using application level logic to customize the translation between the old and new types.
 
-The full runnable source code for these example are [available here](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BestPractice/BlogPostMigrations.cs).
+The full runnable source code for these example are [available here](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BestPractice/BlogPostMigrations.cs).
 
 ## Example Code 
 To demonstrate a typical migration scenario, I'm using the `BlogPost` type defined on the previous page to project it to a fundamentally different `New.BlogPost` type. The full definition of the old and new types are shown below:
@@ -375,4 +375,4 @@ I hope this clearly illustrates differences between the two technologies. In pra
 
 It's always a good idea to expose yourself to new technologies so if you haven't already done so, I invite you to get started developing with Redis today to see the benefits for yourself. To get started all you need is an instance of 
 [the redis-server](http://code.google.com/p/servicestack/wiki/RedisWindowsDownload) (no configuration required, just unzip and run) and the dependency-free 
-[ServiceStack's C# Redis Client](https://github.com/mythz/ServiceStack.Redis) and you're ready to go!
+[ServiceStack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis) and you're ready to go!
