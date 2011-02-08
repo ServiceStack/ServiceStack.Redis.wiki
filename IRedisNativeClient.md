@@ -1,6 +1,6 @@
 ## A C# client that provides a low-level raw bytes API access to Redis
 
-This is a low-level API implemented by the [ServiceStack.Redis](https://github.com/mythz/ServiceStack.Redis) client that provides raw byte access to a Redis server.
+This is a low-level API implemented by the [ServiceStack.Redis](https://github.com/ServiceStack/ServiceStack.Redis) client that provides raw byte access to a Redis server.
 Each method maps to 1:1 to a [Redis operation](http://code.google.com/p/redis/wiki/CommandReference) of the same name. 
 
 ### IRedisNativeClient Interface
