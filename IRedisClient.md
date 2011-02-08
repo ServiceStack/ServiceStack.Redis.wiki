@@ -1,8 +1,8 @@
-Details of the IRedisClient API implemented by the [ServiceStack.Redis client](https://github.com/mythz/ServiceStack.Redis)
+Details of the IRedisClient API implemented by the [ServiceStack.Redis client](https://github.com/ServiceStack/ServiceStack.Redis)
 
 # Introduction 
 
-This is a friendly, more descriptive API implemented by the [ServiceStack.Redis client](https://github.com/mythz/ServiceStack.Redis) 
+This is a friendly, more descriptive API implemented by the [ServiceStack.Redis client](https://github.com/ServiceStack/ServiceStack.Redis) 
 that provides access to key values as strings (or collection of strings for Redis lists and sets). 
 
 Use this API if you just need to access values as strings or you want to have control over your own text serialization format.
