@@ -1,5 +1,5 @@
 This page illustrates a good solution on how to design a simple Blog application with [Redis](http://code.google.com/p/redis/) using advanced features of 
-[ServiceStack's C# Redis Client](https://github.com/mythz/ServiceStack.Redis) to provide fast, simple and elegant solutions to real world scenarios.
+[ServiceStack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis) to provide fast, simple and elegant solutions to real world scenarios.
 
 #### All Redis Blog application pages 
   * Designing a NoSQL Database using Redis
@@ -14,10 +14,10 @@ NoSQL variants. Some solutions will vary based on the advanced features of each 
 
 I will try to add my own thoughts on and where possible show how you can use the advanced features in Redis the C# Client to provide simple, fast and effective solutions. 
 The entire source code for this example is available in its simplest form at: 
-[BlogPostExample.cs](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BlogPostExample.cs). 
+[BlogPostExample.cs](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BlogPostExample.cs). 
 I will be re-factoring this solution in what I consider a 'best practices approach' for large applications where I will shove all Redis access behind a repository 
 (so the client doesn't know it's even being used) which I will be maintaining at: 
-[BlogPostBestPractice.cs](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BestPractice/BlogPostBestPractice.cs)
+[BlogPostBestPractice.cs](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BestPractice/BlogPostBestPractice.cs)
 
 ## Modeling Entities in a NoSQL Database 
 
@@ -90,7 +90,7 @@ Ayende has outlined a few scenarios that the Blog application should support.
   * Tag page: show all posts for tag
   * Categories page: show all posts for category
 
-The full source code for the Redis solution for each of these scenarios is [available here](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BlogPostExample.cs). Although I will go through each solution in a little more detail below.
+The full source code for the Redis solution for each of these scenarios is [available here](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/BlogPostExample.cs). Although I will go through each solution in a little more detail below.
 
 ### Main page: show list of blogs
 Before we can show a list of blogs, we need to add some first. 
