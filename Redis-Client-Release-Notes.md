@@ -1,4 +1,4 @@
-Latest release notes for the latest version of the c# [ServiceStack.Redis](https://github.com/mythz/ServiceStack.Redis).
+Latest release notes for the latest version of the c# [ServiceStack.Redis](https://github.com/ServiceStack/ServiceStack.Redis).
 
 # Redis Client v1.30 Release Notes
 This version adds support for the recently released [Redis v2.0](http://code.google.com/p/redis/wiki/Redis_2_0_0_Changelog). 
@@ -19,7 +19,7 @@ The wording in the new [IRedisClient] and [RedisWebService](http://www.servicest
   * A normal Key/Value pair using Get/Set/SetEntryInHash is referred to as an `Entry` which contains both a 'Key' and a 'Value'. So the normal `Set` becomes `SetEntry`
   * A Value in a List, Set, or SortedSet is referred as an `Item`
 
-Please file any issues you find with the C# Client (or the rest of ServiceStack) on the [issues pages](https://github.com/mythz/ServiceStack.Redis/issues).
+Please file any issues you find with the C# Client (or the rest of ServiceStack) on the [issues pages](https://github.com/ServiceStack/ServiceStack.Redis/issues).
 
 # Download 
 The latest version of the open source c# redis client is available:
@@ -65,9 +65,9 @@ This release brings the client up to date with v1.3.9 of the redis-server with t
 You can access these new operations with the IRedisClient using the v1.3.9 of the redis-server.
 
 Richer Transaction support has been improved with the addition of the [IRedisTypedTransaction IRedisTypedTransaction<T>] which utilizes the 
-[IRedisTypedClient](https://github.com/mythz/ServiceStack.Redis/wiki/IRedisTypedClient) 
+[IRedisTypedClient](https://github.com/ServiceStack/ServiceStack.Redis/wiki/IRedisTypedClient) 
 to provide transactions against strongly-typed POCO types. Examples can be found on the test page 
-[RedisTypedTransactionTests.cs](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Generic/RedisTypedTransactionTests.cs)
+[RedisTypedTransactionTests.cs](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Generic/RedisTypedTransactionTests.cs)
 
 # Redis Client v1.09 Release Notes 
 
