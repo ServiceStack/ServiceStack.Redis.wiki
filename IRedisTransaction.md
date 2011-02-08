@@ -1,4 +1,4 @@
-The [RedisTransactions] interface implemented by [ServiceStack's C# Redis Client](https://github.com/mythz/ServiceStack.Redis).
+The [RedisTransactions] interface implemented by [ServiceStack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis).
 
 # Redis transactions
 
