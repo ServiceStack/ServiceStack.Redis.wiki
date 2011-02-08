@@ -5,7 +5,7 @@ This page provides examples on how to create atomic Redis transactions with [Ser
 One of the main features of Redis is the ability to construct custom atomic operations. This is achieved by utilizing Redis's 
 [MULTI/EXEC/DISCARD](http://code.google.com/p/redis/wiki/MultiExecCommand) operations.
 
-[ServiceStack's C# Redis Client](https://github.com/mythz/ServiceStack.Redis) makes it easy to utilize Redis transactions by providing a strongly-typed [IRedisTransaction](IRedisTransaction)
+[ServiceStack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis) makes it easy to utilize Redis transactions by providing a strongly-typed [IRedisTransaction](IRedisTransaction)
 (for strings) and [IRedisTypedTransaction<T>](IRedisTypedTransaction) (for POCO types) APIs with convenience methods to allow you to combine any [IRedisClient](IRedisClient) operation within a single transaction.
 
 Creating a transaction is done by calling `IRedisClient.CreateTransaction()`. 
@@ -31,7 +31,7 @@ Below is a simple example showing how to queue up Redis operations with and with
 
 ### Other common examples 
 The full-source code and other common examples can be found on the 
-[common transaction tests page](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/RedisTransactionCommonTests.cs).
+[common transaction tests page](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/RedisTransactionCommonTests.cs).
 
 	[Test]
 	public void Can_Set_and_Expire_key_in_atomic_transaction()
@@ -82,7 +82,7 @@ The full-source code and other common examples can be found on the
 
 ## All-in-one example 
 This and other examples can be found by looking at the 
-[RedisTransactionTests.cs test suite](https://github.com/mythz/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/RedisTransactionTests.cs).
+[RedisTransactionTests.cs test suite](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/RedisTransactionTests.cs).
 
 Here is an all in one examples combining many different Redis operations within a single transaction:
 
