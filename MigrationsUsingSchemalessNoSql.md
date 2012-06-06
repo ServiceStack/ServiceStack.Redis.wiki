@@ -59,7 +59,7 @@ The 'new version' contains most changes you are likely to encounter in normal ap
   * Introduced a new `enum` type
   * Added a nullable calculated field
 
-### The new schema 
+### New schema types
 
 	public class BlogPost
 	{
