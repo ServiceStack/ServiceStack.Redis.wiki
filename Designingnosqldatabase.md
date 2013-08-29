@@ -1,1 +1,1 @@
-wefadsxfasdfwefsdefsdf
+Original article still available at https://code.google.com/p/servicestack/wiki/DesigningNoSqlDatabase
