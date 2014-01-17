@@ -2,7 +2,7 @@ A 'strongly-typed' API available on [Service Stack's C# Redis Client](https://gi
 
 # Strongly typed Generic Client API 
 
-Below is the strongly-typed API that you have access to after you call `IRedisClient.GetTypedClient<T>()` e.g.:
+Below is the strongly-typed API that you have access to after you call `IRedisClient.As<T>()` e.g.:
 
 	using (var redisClient = new RedisClient())
 	{
