@@ -1,4 +1,3 @@
-
 A 'strongly-typed' API available on [Service Stack's C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis) to make all Redis Value operations to apply against any c# type
 
 # Strongly typed Generic Client API 
@@ -7,7 +6,7 @@ Below is the strongly-typed API that you have access to after you call `IRedisCl
 
 	using (var redisClient = new RedisClient())
 	{
-		var redis = redisClient.GetTypedClient<MyPocoType>();
+		var redis = redisClient.As<MyPocoType>();
 	}
 
 The redis variable now holds a strongly-typed generic client that allows Redis value operations to apply against `MyPocoType`.
