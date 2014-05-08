@@ -7,7 +7,7 @@ that provides access to key values as strings (or collection of strings for Redi
 
 Use this API if you just need to access values as strings or you want to have control over your own text serialization format.
 
-# IRedisClient API 
+# [IRedisClient](https://github.com/ServiceStack/ServiceStack/blob/master/src/ServiceStack.Interfaces/Redis/IRedisClient.cs) API 
 
 ```csharp
 public interface IRedisClient
