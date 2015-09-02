@@ -1,5 +1,3 @@
-## RedisConfig
-
 The `RedisConfig` static class has been expanded to provide an alternative to Redis Connection Strings to 
 configure the default RedisClient settings. Each config option is 
 [documented on the RedisConfig class](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/src/ServiceStack.Redis/RedisConfig.cs)
