@@ -1,4 +1,4 @@
-# Welcome to the ServiceStack.Redis C# Client wiki!
+## Welcome to the ServiceStack.Redis C# Client wiki!
 
 This index hopes to provide a good starting page to find information about the [ServiceStack's Open Source C# Redis Client](https://github.com/ServiceStack/ServiceStack.Redis).
 
