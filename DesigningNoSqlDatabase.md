@@ -53,16 +53,14 @@ With only a running redis-server instance running and the C# client, the full so
 
 ```csharp
 var redis = new RedisClient();
-using (var redisUsers = redisClient.As<User>())
-{
-    redisUsers.Store(new User { Id = redisUsers.GetNextSequence(), Name = "ayende" });
-    redisUsers.Store(new User { Id = redisUsers.GetNextSequence(), Name = "mythz" });
+var redisUsers = redis.As<User>();
+redisUsers.Store(new User { Id = redisUsers.GetNextSequence(), Name = "ayende" });
+redisUsers.Store(new User { Id = redisUsers.GetNextSequence(), Name = "mythz" });
 
-    var allUsers = redisUsers.GetAll();
+var allUsers = redisUsers.GetAll();
 
-    //Recursively print the values of the POCO
-    Console.WriteLine(allUsers.Dump());
-}
+//Recursively print the values of the POCO
+allUsers.PrintDump();
 /*Output
 [
     {
@@ -107,42 +105,40 @@ By default, the Redis Client uses [Service Stack's JsonSerializer](https://githu
 
 ```csharp
 //Retrieve strongly-typed Redis clients that let's you natively persist POCO's
-using (var redisUsers = redisClient.As<User>())
-using (var redisBlogs = redisClient.As<Blog>())
+var redisUsers = redis.As<User>();
+var redisBlogs = redis.As<Blog>();
+//Create the user, getting a unique User Id from the User sequence.
+var mythz = new User { Id = redisUsers.GetNextSequence(), Name = "Demis Bellot" };
+
+//create some blogs using unique Ids from the Blog sequence. Also adding references
+var mythzBlogs = new List<Blog>
 {
-    //Create the user, getting a unique User Id from the User sequence.
-    var mythz = new User { Id = redisUsers.GetNextSequence(), Name = "Demis Bellot" };
-
-    //create some blogs using unique Ids from the Blog sequence. Also adding references
-    var mythzBlogs = new List<Blog>
+    new Blog
     {
-        new Blog
-        {
-            Id = redisBlogs.GetNextSequence(),
-            UserId = mythz.Id,
-            UserName = mythz.Name,
-            Tags = new List<string> { "Architecture", ".NET", "Redis" },
-        },
-        new Blog
-        {
-            Id = redisBlogs.GetNextSequence(),
-            UserId = mythz.Id,
-            UserName = mythz.Name,
-            Tags = new List<string> { "Music", "Twitter", "Life" },
-        },
-    };
-    //Add the blog references
-    mythzBlogs.ForEach(x => mythz.BlogIds.Add(x.Id));
+        Id = redisBlogs.GetNextSequence(),
+        UserId = mythz.Id,
+        UserName = mythz.Name,
+        Tags = new List<string> { "Architecture", ".NET", "Redis" },
+    },
+    new Blog
+    {
+        Id = redisBlogs.GetNextSequence(),
+        UserId = mythz.Id,
+        UserName = mythz.Name,
+        Tags = new List<string> { "Music", "Twitter", "Life" },
+    },
+};
+//Add the blog references
+mythzBlogs.ForEach(x => mythz.BlogIds.Add(x.Id));
 
-    //Store the user and their blogs
-    redisUsers.Store(mythz);
-    redisBlogs.StoreAll(mythzBlogs);
+//Store the user and their blogs
+redisUsers.Store(mythz);
+redisBlogs.StoreAll(mythzBlogs);
 
-    //retrieve all blogs
-    var blogs = redisBlogs.GetAll();
+//retrieve all blogs
+var blogs = redisBlogs.GetAll();
 
-    Console.WriteLine(blogs.Dump());
-}
+blogs.PrintDump();
 /*Output
 [
     {
@@ -182,129 +178,127 @@ The richness of [Redis list operations](http://redis.io/commands/rpush) also all
 
 ```csharp
 //Get strongly-typed clients
-using (var redisBlogPosts = redisClient.As<BlogPost>())
-using (var redisComments = redisClient.As<BlogPostComment>())
+var redisBlogPosts = redis.As<BlogPost>();
+var redisComments = redis.As<BlogPostComment>();
+//To keep this example let's pretend this is a new list of blog posts
+var newIncomingBlogPosts = redisBlogPosts.GetAll();
+
+//Let's get back an IList<BlogPost> wrapper around a Redis server-side List.
+var recentPosts = redisBlogPosts.Lists["urn:BlogPost:RecentPosts"];
+var recentComments = redisComments.Lists["urn:BlogPostComment:RecentComments"];
+
+foreach (var newBlogPost in newIncomingBlogPosts)
 {
-    //To keep this example let's pretend this is a new list of blog posts
-    var newIncomingBlogPosts = redisBlogPosts.GetAll();
+    //Prepend the new blog posts to the start of the 'RecentPosts' list
+    recentPosts.Prepend(newBlogPost);
 
-    //Let's get back an IList<BlogPost> wrapper around a Redis server-side List.
-    var recentPosts = redisBlogPosts.Lists["urn:BlogPost:RecentPosts"];
-    var recentComments = redisComments.Lists["urn:BlogPostComment:RecentComments"];
-
-    foreach (var newBlogPost in newIncomingBlogPosts)
-    {
-        //Prepend the new blog posts to the start of the 'RecentPosts' list
-        recentPosts.Prepend(newBlogPost);
-
-        //Prepend all the new blog post comments to the start of the 'RecentComments' list
-        newBlogPost.Comments.ForEach(recentComments.Prepend);
-    }
-
-    //Make this a Rolling list by only keep the latest 3 posts and comments
-    recentPosts.Trim(0, 2);
-    recentComments.Trim(0, 2);
-
-    //Print out the last 3 posts:
-    Console.WriteLine(recentPosts.GetAll().Dump());
-    /* Output: 
-    [
-        {
-            Id: 2,
-            BlogId: 2,
-            Title: Redis,
-            Categories: 
-            [
-                NoSQL,
-                Cache
-            ],
-            Tags: 
-            [
-                Redis,
-                NoSQL,
-                Scalability,
-                Performance
-            ],
-            Comments: 
-            [
-                {
-                    Content: First Comment!,
-                    CreatedDate: 2010-04-20T22:14:02.755878Z
-                }
-            ]
-        },
-        {
-            Id: 1,
-            BlogId: 1,
-            Title: RavenDB,
-            Categories: 
-            [
-                NoSQL,
-                DocumentDB
-            ],
-            Tags: 
-            [
-                Raven,
-                NoSQL,
-                JSON,
-                .NET
-            ],
-            Comments: 
-            [
-                {
-                    Content: First Comment!,
-                    CreatedDate: 2010-04-20T22:14:02.755878Z
-                },
-                {
-                    Content: Second Comment!,
-                    CreatedDate: 2010-04-20T22:14:02.755878Z
-                }
-            ]
-        },
-        {
-            Id: 4,
-            BlogId: 2,
-            Title: Couch Db,
-            Categories: 
-            [
-                NoSQL,
-                DocumentDB
-            ],
-            Tags: 
-            [
-                CouchDb,
-                NoSQL,
-                JSON
-            ],
-            Comments: 
-            [
-                {
-                    Content: First Comment!,
-                    CreatedDate: 2010-04-20T22:14:02.755878Z
-                }
-            ]
-        }
-    ]
-    */
-
-    Console.WriteLine(recentComments.GetAll().Dump());
-    /* Output:
-    [
-        {
-            Content: First Comment!,
-            CreatedDate: 2010-04-20T20:32:42.2970956Z
-        },
-        {
-            Content: First Comment!,
-            CreatedDate: 2010-04-20T20:32:42.2970956Z
-        },
-        {
-            Content: First Comment!,
-            CreatedDate: 2010-04-20T20:32:42.2970956Z
-        }
-    ]
-        */
+    //Prepend all the new blog post comments to the start of the 'RecentComments' list
+    newBlogPost.Comments.ForEach(recentComments.Prepend);
 }
+
+//Make this a Rolling list by only keep the latest 3 posts and comments
+recentPosts.Trim(0, 2);
+recentComments.Trim(0, 2);
+
+//Print out the last 3 posts:
+recentPosts.GetAll().PrintDump();
+/* Output: 
+[
+    {
+        Id: 2,
+        BlogId: 2,
+        Title: Redis,
+        Categories: 
+        [
+            NoSQL,
+            Cache
+        ],
+        Tags: 
+        [
+            Redis,
+            NoSQL,
+            Scalability,
+            Performance
+        ],
+        Comments: 
+        [
+            {
+                Content: First Comment!,
+                CreatedDate: 2010-04-20T22:14:02.755878Z
+            }
+        ]
+    },
+    {
+        Id: 1,
+        BlogId: 1,
+        Title: RavenDB,
+        Categories: 
+        [
+            NoSQL,
+            DocumentDB
+        ],
+        Tags: 
+        [
+            Raven,
+            NoSQL,
+            JSON,
+            .NET
+        ],
+        Comments: 
+        [
+            {
+                Content: First Comment!,
+                CreatedDate: 2010-04-20T22:14:02.755878Z
+            },
+            {
+                Content: Second Comment!,
+                CreatedDate: 2010-04-20T22:14:02.755878Z
+            }
+        ]
+    },
+    {
+        Id: 4,
+        BlogId: 2,
+        Title: Couch Db,
+        Categories: 
+        [
+            NoSQL,
+            DocumentDB
+        ],
+        Tags: 
+        [
+            CouchDb,
+            NoSQL,
+            JSON
+        ],
+        Comments: 
+        [
+            {
+                Content: First Comment!,
+                CreatedDate: 2010-04-20T22:14:02.755878Z
+            }
+        ]
+    }
+]
+*/
+
+recentComments.GetAll().PrintDump();
+/* Output:
+[
+    {
+        Content: First Comment!,
+        CreatedDate: 2010-04-20T20:32:42.2970956Z
+    },
+    {
+        Content: First Comment!,
+        CreatedDate: 2010-04-20T20:32:42.2970956Z
+    },
+    {
+        Content: First Comment!,
+        CreatedDate: 2010-04-20T20:32:42.2970956Z
+    }
+]
+*/
 ```
 
 
@@ -316,21 +310,19 @@ It's very fast, elegant structure which provides custom-specific operations to m
 
 ```csharp
 //Get strongly-typed clients
-using (var redisBlogPosts = redisClient.As<BlogPost>())
+var redisBlogPosts = redis.As<BlogPost>();
+var newIncomingBlogPosts = redisBlogPosts.GetAll();
+
+foreach (var newBlogPost in newIncomingBlogPosts)
 {
-    var newIncomingBlogPosts = redisBlogPosts.GetAll();
-
-    foreach (var newBlogPost in newIncomingBlogPosts)
-    {
-        //For every tag in each new blog post, increment the number of times each Tag has occurred 
-        newBlogPost.Tags.ForEach(x =>
-            redisClient.IncrementItemInSortedSet("urn:TagCloud", x, 1));
-    }
-
-    //Show top 5 most popular tags with their scores
-    var tagCloud = redisClient.GetRangeWithScoresFromSortedSetDesc("urn:TagCloud", 0, 4);
-    Console.WriteLine(tagCloud.Dump());
+    //For every tag in each new blog post, increment the number of times each Tag has occurred 
+    newBlogPost.Tags.ForEach(x =>
+        redis.IncrementItemInSortedSet("urn:TagCloud", x, 1));
 }
+
+//Show top 5 most popular tags with their scores
+var tagCloud = redis.GetRangeWithScoresFromSortedSetDesc("urn:TagCloud", 0, 4);
+tagCloud.PrintDump();
 /* Output:
 [
     [
@@ -365,27 +357,25 @@ duplicates as only one of each value is stored.
 
 
 ```csharp
-using (var redisBlogPosts = redisClient.As<BlogPost>())
+var redisBlogPosts = redis.As<BlogPost>();
+var blogPosts = redisBlogPosts.GetAll();
+
+foreach (var blogPost in blogPosts)
 {
-    var blogPosts = redisBlogPosts.GetAll();
-
-    foreach (var blogPost in blogPosts)
-    {
-        blogPost.Categories.ForEach(x =>
-                redisClient.AddToSet("urn:Categories", x));
-    }
-
-    var uniqueCategories = redisClient.GetAllFromSet("urn:Categories");
-    Console.WriteLine(uniqueCategories.Dump());
-    /* Output:
-    [
-        DocumentDB,
-        NoSQL,
-        Cluster,
-        Cache
-    ]
-        */
+    blogPost.Categories.ForEach(x =>
+            redis.AddToSet("urn:Categories", x));
 }
+
+var uniqueCategories = redis.GetAllFromSet("urn:Categories");
+uniqueCategories.PrintDump();
+/* Output:
+[
+    DocumentDB,
+    NoSQL,
+    Cluster,
+    Cache
+]
+*/
 ```
 
 
@@ -396,42 +386,40 @@ stored and retrieved with the post, so retrieving the post retrieves it's commen
 
 ```csharp
 var postId = 1;
-using (var redisBlogPosts = redisClient.As<BlogPost>())
-{
-    var selectedBlogPost = redisBlogPosts.GetById(postId.ToString());
+var redisBlogPosts = redis.As<BlogPost>();
+var selectedBlogPost = redisBlogPosts.GetById(postId.ToString());
 
-    Console.WriteLine(selectedBlogPost.Dump());
-    /* Output:
-    {
-        Id: 1,
-        BlogId: 1,
-        Title: RavenDB,
-        Categories: 
-        [
-            NoSQL,
-            DocumentDB
-        ],
-        Tags: 
-        [
-            Raven,
-            NoSQL,
-            JSON,
-            .NET
-        ],
-        Comments: 
-        [
-            {
-                Content: First Comment!,
-                CreatedDate: 2010-04-20T21:26:31.9918236Z
-            },
-            {
-                Content: Second Comment!,
-                CreatedDate: 2010-04-20T21:26:31.9918236Z
-            }
-        ]
-    }
-    */
+selectedBlogPost.PrintDump();
+/* Output:
+{
+    Id: 1,
+    BlogId: 1,
+    Title: RavenDB,
+    Categories: 
+    [
+        NoSQL,
+        DocumentDB
+    ],
+    Tags: 
+    [
+        Raven,
+        NoSQL,
+        JSON,
+        .NET
+    ],
+    Comments: 
+    [
+        {
+            Content: First Comment!,
+            CreatedDate: 2010-04-20T21:26:31.9918236Z
+        },
+        {
+            Content: Second Comment!,
+            CreatedDate: 2010-04-20T21:26:31.9918236Z
+        }
+    ]
 }
+*/
 ```
 
 
@@ -445,16 +433,103 @@ Adding a comment is as simple as
 
 ```csharp
 var postId = 1;
-using (var redisBlogPosts = redisClient.As<BlogPost>())
-{
-    var blogPost = redisBlogPosts.GetById(postId.ToString());
-    blogPost.Comments.Add(
-        new BlogPostComment { Content = "Third Post!", CreatedDate = DateTime.UtcNow });
-    redisBlogPosts.Store(blogPost);
+var redisBlogPosts = redis.As<BlogPost>();
+var blogPost = redisBlogPosts.GetById(postId.ToString());
+blogPost.Comments.Add(
+    new BlogPostComment { Content = "Third Post!", CreatedDate = DateTime.UtcNow });
+redisBlogPosts.Store(blogPost);
 
-    var refreshBlogPost = redisBlogPosts.GetById(postId.ToString());
-    Console.WriteLine(refreshBlogPost.Dump());
-    /* Output:
+var refreshBlogPost = redisBlogPosts.GetById(postId.ToString());
+refreshBlogPost.PrintDump();
+/* Output:
+{
+    Id: 1,
+    BlogId: 1,
+    Title: RavenDB,
+    Categories: 
+    [
+        NoSQL,
+        DocumentDB
+    ],
+    Tags: 
+    [
+        Raven,
+        NoSQL,
+        JSON,
+        .NET
+    ],
+    Comments: 
+    [
+        {
+            Content: First Comment!,
+            CreatedDate: 2010-04-20T21:32:39.9688707Z
+        },
+        {
+            Content: Second Comment!,
+            CreatedDate: 2010-04-20T21:32:39.9688707Z
+        },
+        {
+            Content: Third Post!,
+            CreatedDate: 2010-04-20T21:32:40.2688879Z
+        }
+    ]
+}
+*/
+```
+
+
+### Tag page: show all posts for tag
+
+Basically in order to view all the posts for a particular category we'll need to provide
+a reverse-index by adding all matching post ids into a 'Category > Post Id' Set.
+
+From there it's just a matter of performing a batch request fetching all the Posts with the supplied Ids:
+
+
+```csharp
+var redisBlogPosts = redis.As<BlogPost>();
+var newIncomingBlogPosts = redisBlogPosts.GetAll();
+
+foreach (var newBlogPost in newIncomingBlogPosts)
+{
+    //For each post add it's Id into each of it's 'Cateogry > Posts' index
+    newBlogPost.Categories.ForEach(x =>
+            redis.AddToSet("urn:Category:" + x, newBlogPost.Id.ToString()));
+}
+
+//Retrieve all the post ids for the category you want to view
+var documentDbPostIds = redis.GetAllFromSet("urn:Category:DocumentDB");
+
+//Make a batch call to retrieve all the posts containing the matching ids 
+//(i.e. the DocumentDB Category posts)
+var documentDbPosts = redisBlogPosts.GetByIds(documentDbPostIds);
+
+documentDbPosts.PrintDump();
+/* Output:
+[
+    {
+        Id: 4,
+        BlogId: 2,
+        Title: Couch Db,
+        Categories: 
+        [
+            NoSQL,
+            DocumentDB
+        ],
+        Tags: 
+        [
+            CouchDb,
+            NoSQL,
+            JSON
+        ],
+        Comments: 
+        [
+            {
+                Content: First Comment!,
+                CreatedDate: 2010-04-20T21:38:24.6305842Z
+            }
+        ]
+    },
     {
         Id: 1,
         BlogId: 1,
@@ -475,106 +550,15 @@ using (var redisBlogPosts = redisClient.As<BlogPost>())
         [
             {
                 Content: First Comment!,
-                CreatedDate: 2010-04-20T21:32:39.9688707Z
+                CreatedDate: 2010-04-20T21:38:24.6295842Z
             },
             {
                 Content: Second Comment!,
-                CreatedDate: 2010-04-20T21:32:39.9688707Z
-            },
-            {
-                Content: Third Post!,
-                CreatedDate: 2010-04-20T21:32:40.2688879Z
+                CreatedDate: 2010-04-20T21:38:24.6295842Z
             }
         ]
     }
-    */
-}
-```
-
-
-### Tag page: show all posts for tag
-
-Basically in order to view all the posts for a particular category we'll need to provide
-a reverse-index by adding all matching post ids into a 'Category > Post Id' Set.
-
-From there it's just a matter of performing a batch request fetching all the Posts with the supplied Ids:
-
-
-```csharp
-using (var redisBlogPosts = redisClient.As<BlogPost>())
-{
-    var newIncomingBlogPosts = redisBlogPosts.GetAll();
-
-    foreach (var newBlogPost in newIncomingBlogPosts)
-    {
-        //For each post add it's Id into each of it's 'Cateogry > Posts' index
-        newBlogPost.Categories.ForEach(x =>
-                redisClient.AddToSet("urn:Category:" + x, newBlogPost.Id.ToString()));
-    }
-
-    //Retrieve all the post ids for the category you want to view
-    var documentDbPostIds = redisClient.GetAllFromSet("urn:Category:DocumentDB");
-
-    //Make a batch call to retrieve all the posts containing the matching ids 
-    //(i.e. the DocumentDB Category posts)
-    var documentDbPosts = redisBlogPosts.GetByIds(documentDbPostIds);
-
-    Console.WriteLine(documentDbPosts.Dump());
-    /* Output:
-    [
-        {
-            Id: 4,
-            BlogId: 2,
-            Title: Couch Db,
-            Categories: 
-            [
-                NoSQL,
-                DocumentDB
-            ],
-            Tags: 
-            [
-                CouchDb,
-                NoSQL,
-                JSON
-            ],
-            Comments: 
-            [
-                {
-                    Content: First Comment!,
-                    CreatedDate: 2010-04-20T21:38:24.6305842Z
-                }
-            ]
-        },
-        {
-            Id: 1,
-            BlogId: 1,
-            Title: RavenDB,
-            Categories: 
-            [
-                NoSQL,
-                DocumentDB
-            ],
-            Tags: 
-            [
-                Raven,
-                NoSQL,
-                JSON,
-                .NET
-            ],
-            Comments: 
-            [
-                {
-                    Content: First Comment!,
-                    CreatedDate: 2010-04-20T21:38:24.6295842Z
-                },
-                {
-                    Content: Second Comment!,
-                    CreatedDate: 2010-04-20T21:38:24.6295842Z
-                }
-            ]
-        }
-    ]
-        */
-}
+]
+*/
 ```
 
