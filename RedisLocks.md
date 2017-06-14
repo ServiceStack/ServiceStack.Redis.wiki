@@ -22,10 +22,9 @@ The locking functionality is available on the [IRedisClient](IRedisClient) and [
 	}
 
 
-_NOTE: The above implementation does not include the ability to auto-recover from a crashed client, power or network failure, so under rare conditions it is possible for all clients to be deadlocked indefinitely waiting on a lock that is never released. In these cases it's wise to supply a `TimeOut` or manually recover from 'zombie locks' by clearing them all on server restarts, etc.
+_NOTE: The above implementation does not include the ability to auto-recover from a crashed client, power or network failure, so under rare conditions it is possible for all clients to be deadlocked indefinitely waiting on a lock that is never released. In these cases it's wise to supply a `TimeOut` or manually recover from 'zombie locks' by clearing them all on server restarts, etc._
 
-To reiterate: if you specify a `TimeOut`, the client will treat the lock as invalid once the timeout expires, and thus grab the lock.
-_
+_To reiterate: if you specify a `TimeOut`, the client will treat the lock as invalid once the timeout expires, and thus grab the lock._
 
 Below are a couple examples showing how to use the API in some typical usage scenarios. The full runnable source code of the following examples are 
 [available here](https://github.com/ServiceStack/ServiceStack.Redis/blob/master/tests/ServiceStack.Redis.Tests/Examples/SimpleLocks.cs).
